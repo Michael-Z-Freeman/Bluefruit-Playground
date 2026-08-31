@@ -12,30 +12,120 @@ import SceneKit
 extension AdafruitBoard {
     
     var assetScene: SCNScene? {
-        var filename: String?
-        if let model = self.model {
-            switch model {
-            case .circuitPlaygroundBluefruit:
-                filename = "cpb.scn"
-            case .clue_nRF52840:
-                filename = "clue.scn"
-            case .feather_nRF52840_sense:
-                filename = "Sense Feather nRF52840.usdz"
-            default:
-                filename = nil
-            }
-        }
-        
         let scene: SCNScene?
-        if let filename = filename {
-            scene = SCNScene(named: filename) ?? featherSenseFallbackScene()
-            scene?.background.contents = UIColor.clear
-        }
-        else {
+        switch model {
+        case .circuitPlaygroundBluefruit?:
+            scene = SCNScene(named: "cpb.scn")
+        case .clue_nRF52840?:
+            scene = SCNScene(named: "clue.scn")
+        case .feather_nRF52840_sense?:
+            scene = AdafruitBoard.defaultFeatherSenseScene()
+        default:
             scene = nil
         }
-                
+
+        scene?.background.contents = UIColor.clear
+
         return scene
+    }
+
+    /// Frames the real-scale Feather asset exported from Blender. The exported
+    /// camera is positioned for Blender's working scale, whereas SceneKit uses
+    /// metres; without this adjustment the 50.8 mm board is effectively invisible.
+    /// The visual shown before a board is connected, and the Feather scene used
+    /// after its manufacturer data is detected.
+    static func defaultFeatherSenseScene() -> SCNScene {
+        guard let scene = SCNScene(named: "Sense Feather nRF52840.usdz") else {
+            DLog("Feather USDZ could not be loaded; using fallback scene")
+            return AdafruitBoard().featherSenseFallbackScene()
+        }
+
+        prepareFeatherSenseScene(scene)
+        configureFeatherSenseCamera(in: scene)
+        scene.background.contents = UIColor.clear
+        logFeatherSenseScene(scene)
+        return scene
+    }
+
+    /// The app rotates a node named "root" for live sensor data. Blender's
+    /// USDZ also puts its authoring camera and light below that node, which makes
+    /// them rotate with the board. Move those scene-only nodes out so the camera
+    /// remains fixed while the Feather rotates.
+    private static func prepareFeatherSenseScene(_ scene: SCNScene) {
+        guard let boardRoot = scene.rootNode.childNode(withName: "root", recursively: false) else {
+            DLog("Feather USDZ has no direct root node")
+            return
+        }
+
+        let sceneNodes = boardRoot.childNodes.filter { node in
+            node.name == "Camera" || node.name == "Light" || node.camera != nil || node.light != nil
+        }
+        for node in sceneNodes {
+            scene.rootNode.addChildNode(node)
+        }
+
+        // Blender exported the board with its origin near one corner. Centre the
+        // SceneKit pivot so the board remains framed and sensor rotations occur
+        // around its physical centre rather than that corner.
+        let bounds = boardRoot.boundingBox
+        let centre = SCNVector3(
+            (bounds.min.x + bounds.max.x) / 2,
+            (bounds.min.y + bounds.max.y) / 2,
+            (bounds.min.z + bounds.max.z) / 2
+        )
+        boardRoot.pivot = SCNMatrix4MakeTranslation(centre.x, centre.y, centre.z)
+
+        DLog("Feather USDZ prepared: moved \(sceneNodes.count) camera/light node(s); centred pivot at \(centre)")
+    }
+
+    private static func configureFeatherSenseCamera(in scene: SCNScene) {
+        let cameraNode = scene.rootNode.childNode(withName: "Camera", recursively: true)
+            ?? scene.rootNode.childNode(withName: "camera", recursively: true)
+            ?? SCNNode()
+
+        if cameraNode.parent == nil {
+            scene.rootNode.addChildNode(cameraNode)
+        }
+
+        let camera = cameraNode.camera ?? SCNCamera()
+        camera.usesOrthographicProjection = false
+        // The Feather is 50.8 mm long. A 40 mm orthographic height gives it
+        // prominence comparable to the legacy CLUE welcome presentation.
+        camera.orthographicScale = 0.020
+        camera.zNear = 0.001
+        camera.zFar = 10
+        cameraNode.camera = camera
+        cameraNode.name = "camera"
+        // The board root has been pivot-centred, so frame its origin. Use a
+        // look-at constraint rather than Blender/SceneKit Euler-angle conversion.
+        let target = SCNNode()
+        target.name = "feather-camera-target"
+        target.position = SCNVector3(0, 0, 0)
+        scene.rootNode.addChildNode(target)
+        let lookAt = SCNLookAtConstraint(target: target)
+        lookAt.isGimbalLockEnabled = true
+        cameraNode.constraints = [lookAt]
+        cameraNode.position = SCNVector3(0, 0.12, 0)
+
+        let ambientLight = SCNLight()
+        ambientLight.type = .ambient
+        ambientLight.intensity = 1_000
+        let ambientLightNode = SCNNode()
+        ambientLightNode.name = "feather-ambient-light"
+        ambientLightNode.light = ambientLight
+        scene.rootNode.addChildNode(ambientLightNode)
+    }
+
+    private static func logFeatherSenseScene(_ scene: SCNScene) {
+        let topLevelNames = scene.rootNode.childNodes.map { $0.name ?? "<unnamed>" }.joined(separator: ", ")
+        let boardRoot = scene.rootNode.childNode(withName: "root", recursively: false)
+        let camera = scene.rootNode.childNode(withName: "camera", recursively: true)
+        DLog("Feather USDZ loaded. Top-level nodes: [\(topLevelNames)]. root: \(boardRoot != nil), camera: \(camera != nil)")
+
+        if let boardRoot {
+            let bounds = boardRoot.boundingBox
+            DLog("Feather board bounds min: \(bounds.min), max: \(bounds.max), child count: \(boardRoot.childNodes.count)")
+        }
     }
     
     var assetFrontImage: UIImage? {

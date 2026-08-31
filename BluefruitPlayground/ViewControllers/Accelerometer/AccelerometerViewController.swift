@@ -31,6 +31,7 @@ class AccelerometerViewController: ModuleViewController {
         // Load scene
         if let scene = AdafruitBoardsManager.shared.currentBoard?.assetScene {
             boardNode = scene.rootNode.childNode(withName: "root", recursively: false)
+            DLog("Accelerometer scene loaded. Board root: \(boardNode != nil)")
             
             // Setup scene
             sceneView.scene = scene
@@ -39,6 +40,8 @@ class AccelerometerViewController: ModuleViewController {
             }
             sceneView.autoenablesDefaultLighting = true
             sceneView.isUserInteractionEnabled = true
+        } else {
+            DLog("Accelerometer scene unavailable for board: \(String(describing: AdafruitBoardsManager.shared.currentBoard?.model))")
         }
         
         // Localization

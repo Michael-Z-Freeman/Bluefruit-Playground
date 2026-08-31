@@ -34,6 +34,7 @@ class QuaternionViewController: ModuleViewController {
         // Load scene
         if let scene = AdafruitBoardsManager.shared.currentBoard?.assetScene {
             boardNode = scene.rootNode.childNode(withName: "root", recursively: false)
+            DLog("Quaternion scene loaded. Board root: \(boardNode != nil)")
             
             // Setup scene
             sceneView.scene = scene
@@ -42,6 +43,8 @@ class QuaternionViewController: ModuleViewController {
             }
             sceneView.autoenablesDefaultLighting = true
             sceneView.isUserInteractionEnabled = true
+        } else {
+            DLog("Quaternion scene unavailable for board: \(String(describing: AdafruitBoardsManager.shared.currentBoard?.model))")
         }
 
         // Localization

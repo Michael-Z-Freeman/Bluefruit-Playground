@@ -224,7 +224,9 @@ class AdafruitBoard {
     private func defaultServices(for model: BlePeripheral.AdafruitManufacturerData.BoardModel?) -> [BoardService] {
         switch model {
         case .feather_nRF52840_sense:
-            return [.neopixels, .light, .buttons, .accelerometer, .temperature, .humidity, .barometricPressure, .sound, .gyroscope]
+            // Quaternion is optional in firmware. If it is not advertised, setup
+            // records it as unavailable and the Orientation module stays hidden.
+            return [.neopixels, .light, .buttons, .accelerometer, .temperature, .humidity, .barometricPressure, .sound, .gyroscope, .quaternion]
         default:
             return BoardService.allCases
         }

@@ -42,14 +42,14 @@ class StartupViewController: UIViewController {
 
         // Check Ble support
         if Config.isBleUnsupportedWarningEnabled {
-            let bleState = BleManager.shared.state
+            let bleState = Config.bleManager.state
             DLog("Bluetooth support: \(bleState.rawValue)")
             if bleState == .unknown || bleState == .resetting {
                 registerBleStateNotifications(enabled: true)
 
                 let semaphoreResult = bleSupportSemaphore.wait(timeout: .now() + StartupViewController.kMaxTimeToWaitForBleSupport)
                 if semaphoreResult == .timedOut {
-                    DLog("Bluetooth support check time-out. status: \(BleManager.shared.state.rawValue)")
+                    DLog("Bluetooth support check time-out. status: \(Config.bleManager.state.rawValue)")
                 }
 
                 registerBleStateNotifications(enabled: false)
@@ -78,7 +78,7 @@ class StartupViewController: UIViewController {
         if enabled {
             didUpdateBleStateObserver = notificationCenter.addObserver(forName: .didUpdateBleState, object: nil, queue: nil) { [weak self] _ in
                 // Status received. Continue executing...
-                DLog("Bluetooth status received: \(BleManager.shared.state.rawValue)")
+                DLog("Bluetooth status received: \(Config.bleManager.state.rawValue)")
                 self?.bleSupportSemaphore.signal()
              }
         } else {
@@ -113,7 +113,7 @@ class StartupViewController: UIViewController {
     }
 
     private func alertIfBleNotSupported(completion: @escaping (() -> Void)) {
-        if BleManager.shared.state == .unsupported {
+        if Config.bleManager.state == .unsupported {
             let localizationManager = LocalizationManager.shared
             let alertController = UIAlertController(title: localizationManager.localizedString("dialog_error"), message: localizationManager.localizedString("startup_bluetooth_unsupported"), preferredStyle: .alert)
             let okAction = UIAlertAction(title: localizationManager.localizedString("dialog_ok"), style: .default) { _ in
@@ -131,7 +131,7 @@ class StartupViewController: UIViewController {
         DLog("Reconnecting...")
 
         // Reconnect
-        let isTryingToReconnect = BleManager.shared.reconnecToPeripherals(peripheralsData: [(identifier, advertisementData)], withServices: StartupViewController.kServicesToReconnect, timeout: StartupViewController.kReconnectTimeout)
+        let isTryingToReconnect = Config.bleManager.reconnecToPeripherals(peripheralsData: [(identifier, advertisementData)], withServices: StartupViewController.kServicesToReconnect, timeout: StartupViewController.kReconnectTimeout)
 
         if !isTryingToReconnect {
             DLog("isTryingToReconnect false. Go to next")
@@ -141,7 +141,7 @@ class StartupViewController: UIViewController {
 
     private func didConnectToPeripheral(_ notification: Notification) {
         // Setup Uart
-        guard let identifier = notification.userInfo?[BleManager.NotificationUserInfoKey.uuid.rawValue] as? UUID, let currentPeripheral = BleManager.shared.peripheral(with: identifier) else {
+        guard let identifier = notification.userInfo?[BleManager.NotificationUserInfoKey.uuid.rawValue] as? UUID, let currentPeripheral = Config.bleManager.peripheral(with: identifier) else {
             DLog("Connected to an unknown peripheral")
             connected(peripheral: nil)
             return
@@ -170,7 +170,7 @@ class StartupViewController: UIViewController {
 
                 case .failure(let error):
                     DLog("Failed setup peripheral: \(error.localizedDescription)")
-                    BleManager.shared.disconnect(from: peripheral)
+                    Config.bleManager.disconnect(from: peripheral)
 
                     Settings.clearAutoconnectPeripheral()
                     self?.gotoInitialScreen()

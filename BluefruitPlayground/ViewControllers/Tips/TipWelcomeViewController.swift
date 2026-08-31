@@ -10,6 +10,9 @@ import UIKit
 import SceneKit
 
 class TipWelcomeViewController: TipAnimationViewController {
+    // The Feather lies in SceneKit's X-Z plane and the Welcome camera looks
+    // along Y, so Y is the on-screen rotation axis.
+    private static let featherWelcomeOrientation = SCNVector3(0, -Float.pi / 2, 0)
 
     // UI
     @IBOutlet weak var sceneView: SCNView!
@@ -28,25 +31,52 @@ class TipWelcomeViewController: TipAnimationViewController {
         }
     }
 
+    /// The imported board keeps its fixed text-upright orientation. The wrapper
+    /// owns Welcome-only animation so that presentation rotations cannot be
+    /// confused with the board's model/sensor coordinate system.
     private var boardNode: SCNNode!
+    private var presentationNode: SCNNode!
 
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        // Load base
-        let scene = SCNScene(named: "clue.scn")!
-        scene.background.contents = UIColor.clear
+        // Show the Feather Sense as the app's pre-connection board visual. The
+        // connected board is still selected later from BLE manufacturer data.
+        let scene = AdafruitBoard.defaultFeatherSenseScene()
 
-        boardNode = scene.rootNode.childNode(withName: "root", recursively: false)!
+        guard let boardNode = scene.rootNode.childNode(withName: "root", recursively: false) else {
+            DLog("Welcome scene has no root board node; cannot render Feather model")
+            return
+        }
+        self.boardNode = boardNode
+        DLog("Welcome Feather model root is ready; child count: \(boardNode.childNodes.count)")
+
+        let presentationNode = SCNNode()
+        presentationNode.name = "feather-welcome-presentation"
+        scene.rootNode.addChildNode(presentationNode)
+        presentationNode.addChildNode(boardNode)
+        self.presentationNode = presentationNode
 
         // Setup scene
         sceneView.scene = scene
+        if let camera = scene.rootNode.childNode(withName: "camera", recursively: true) {
+            sceneView.pointOfView = camera
+            DLog("Welcome Feather camera assigned to SCNView")
+        } else {
+            DLog("Welcome scene has no camera node")
+        }
         sceneView.autoenablesDefaultLighting = true
         sceneView.isUserInteractionEnabled = false
         sceneView.rendersContinuously = true    // to avoid problems with SCActions in completionBlocks https://stackoverflow.com/questions/56189836/in-scenekit-scnaction-hangs-when-called-from-completion-handler-of-runaction
 
-        resetIntro()
+        // The original animation used large scene-unit offsets for clue.scn.
+        // The Feather USDZ uses real metre units, so those values would move it
+        // several metres off camera. Start it framed by the USDZ camera instead.
+        presentationNode.position = SCNVector3(0, 0, 0)
+        presentationNode.scale = SCNVector3(1, 1, 1)
+        presentationNode.eulerAngles = SCNVector3(0, 0, 0)
+        boardNode.eulerAngles = Self.featherWelcomeOrientation
     }
 
     // MARK: - Animations
@@ -56,13 +86,13 @@ class TipWelcomeViewController: TipAnimationViewController {
         sceneView.alpha = 1
         sceneView.transform = .identity
 
-        boardNode.opacity = 1
-        boardNode.removeAllActions()
-        boardNode.removeAllAnimations()
-        //circuitNode.position = SCNVector3(0, -5, 0)
-        boardNode.localTranslate(by: SCNVector3(0, -5, 0))
-        boardNode.scale = SCNVector3(0.3, 0.3, 0.3)
-        boardNode.rotation = SCNVector4(0, 50 * CGFloat.pi / 180, 0, 1)
+        presentationNode.opacity = 1
+        presentationNode.removeAllActions()
+        presentationNode.removeAllAnimations()
+        presentationNode.position = SCNVector3(0, 0, 0)
+        presentationNode.scale = SCNVector3(1, 1, 1)
+        presentationNode.eulerAngles = SCNVector3(0, 0, 0)
+        boardNode.eulerAngles = Self.featherWelcomeOrientation
     }
 
     private func animateIntro() {
@@ -72,13 +102,14 @@ class TipWelcomeViewController: TipAnimationViewController {
             //SCNAction.fadeIn(duration: 1),
             SCNAction.scale(to: 1, duration: 2),
             SCNAction.move(to: SCNVector3(0, 0, 0), duration: 2),
-            SCNAction.rotateTo(x: 0, y: 0 * CGFloat.pi / 180, z: 0, duration: 2)
+            //SCNAction.rotateTo(x: 90, y: 0, z: 0, duration: 2)
         ])
 //        appearAction.timingMode = .easeOut
 
-        boardNode.runAction(appearAction, forKey: "intro") {
-            self.boardNode.runAction(
-                SCNAction.repeatForever(SCNAction.rotateBy(x: 0, y: -2 * .pi, z: 0, duration: 30))
+        presentationNode.runAction(appearAction, forKey: "intro") {
+            self.presentationNode.runAction(
+                SCNAction.repeatForever(SCNAction.rotateBy(x: -2 * .pi, y: 0, z: 0, duration: 30)),
+                forKey: "welcome-idle"
             )
         }
     }
@@ -116,11 +147,12 @@ class TipWelcomeViewController: TipAnimationViewController {
                     animateIntro()
                 } else {
                     // If coming from intro, stop the animations and restore the rotation
-                    let isTransitioningFromIntro = boardNode.action(forKey: "intro") != nil
+                    let isTransitioningFromIntro = presentationNode.action(forKey: "intro") != nil
                     if isTransitioningFromIntro {
-                        boardNode.removeAction(forKey: "intro")
-                        self.boardNode.runAction(
-                            SCNAction.repeatForever(SCNAction.rotateBy(x: 0, y: -2 * .pi, z: 0, duration: 30))
+                        presentationNode.removeAction(forKey: "intro")
+                        self.presentationNode.runAction(
+                            SCNAction.repeatForever(SCNAction.rotateBy(x: 0, y: -2 * .pi, z: 0, duration: 30)),
+                            forKey: "welcome-idle"
                         )
                     }
 
@@ -146,4 +178,5 @@ class TipWelcomeViewController: TipAnimationViewController {
             }*/
         }
     }
+
 }
