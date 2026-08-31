@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		32F77A5A3045DCDA00BDAFAA /* Sense Feather nRF52840.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 32F77A593045DCDA00BDAFAA /* Sense Feather nRF52840.usdz */; };
+		32F77A5B3045DCDA00BDAFAA /* Sense Feather nRF52840.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 32F77A593045DCDA00BDAFAA /* Sense Feather nRF52840.usdz */; };
 		4159E50383537C1FA7FC8B5F /* Pods_BluefruitPlayground_SimulateBluetooth.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BC6B93F18A42B20847BD523D /* Pods_BluefruitPlayground_SimulateBluetooth.framework */; };
 		A90086DF23FC6C5600DE0DE4 /* PeripheralAutoConnect.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90086DE23FC6C5600DE0DE4 /* PeripheralAutoConnect.swift */; };
 		A90086E023FC6C5600DE0DE4 /* PeripheralAutoConnect.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90086DE23FC6C5600DE0DE4 /* PeripheralAutoConnect.swift */; };
@@ -290,6 +292,7 @@
 /* Begin PBXFileReference section */
 		009A27F8A15A16BED2586FE1 /* Pods-BluefruitPlayground-SimulateBluetooth.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-BluefruitPlayground-SimulateBluetooth.debug.xcconfig"; path = "Target Support Files/Pods-BluefruitPlayground-SimulateBluetooth/Pods-BluefruitPlayground-SimulateBluetooth.debug.xcconfig"; sourceTree = "<group>"; };
 		02C55600113CD967F7C0C908 /* Pods-CPX.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CPX.debug.xcconfig"; path = "Target Support Files/Pods-CPX/Pods-CPX.debug.xcconfig"; sourceTree = "<group>"; };
+		32F77A593045DCDA00BDAFAA /* Sense Feather nRF52840.usdz */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Sense Feather nRF52840.usdz"; sourceTree = "<group>"; };
 		41FC984EE1CDB9B54C5084ED /* Pods-CPX.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CPX.release.xcconfig"; path = "Target Support Files/Pods-CPX/Pods-CPX.release.xcconfig"; sourceTree = "<group>"; };
 		50F76C3BC0445E3D58754FFF /* Pods-BluefruitPlayground-SimulateBluetooth.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-BluefruitPlayground-SimulateBluetooth.release.xcconfig"; path = "Target Support Files/Pods-BluefruitPlayground-SimulateBluetooth/Pods-BluefruitPlayground-SimulateBluetooth.release.xcconfig"; sourceTree = "<group>"; };
 		8BFE7B5A63DA548F17D0945D /* Pods_BluefruitPlayground.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_BluefruitPlayground.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -483,6 +486,14 @@
 				BC6B93F18A42B20847BD523D /* Pods_BluefruitPlayground_SimulateBluetooth.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		32F77A5D3045DD7700BDAFAA /* FeatherSense */ = {
+			isa = PBXGroup;
+			children = (
+				32F77A593045DCDA00BDAFAA /* Sense Feather nRF52840.usdz */,
+			);
+			path = FeatherSense;
 			sourceTree = "<group>";
 		};
 		956724BCE9736AD0AC02567C /* Pods */ = {
@@ -722,6 +733,7 @@
 		A98E4D222356565C005B166D /* models3d */ = {
 			isa = PBXGroup;
 			children = (
+				32F77A5D3045DD7700BDAFAA /* FeatherSense */,
 				A919A6EC24110CFB00F98D5A /* CLUE */,
 				A919A6EA24110CE000F98D5A /* CPB */,
 				A919A6EB24110CEF00F98D5A /* Puppets */,
@@ -1072,6 +1084,7 @@
 				A99BA71F234FFECF0080D03F /* DefaultPreferences.plist in Resources */,
 				A9BED715234FBD2E002FFF53 /* Localizable.strings in Resources */,
 				A9F2F1E1234E45FD00D85E6C /* Assets.xcassets in Resources */,
+				32F77A5A3045DCDA00BDAFAA /* Sense Feather nRF52840.usdz in Resources */,
 				A92B9F14234DE4A2002374F0 /* Main.storyboard in Resources */,
 				A96AA5BB235F903D004A06BA /* CPB_PcbSurface_Color.png in Resources */,
 			);
@@ -1097,6 +1110,7 @@
 				A9A08B9223A523C900498069 /* DefaultPreferences.plist in Resources */,
 				A9A08B9323A523C900498069 /* Localizable.strings in Resources */,
 				A9A08B9423A523C900498069 /* Assets.xcassets in Resources */,
+				32F77A5B3045DCDA00BDAFAA /* Sense Feather nRF52840.usdz in Resources */,
 				A9A08B9523A523C900498069 /* Main.storyboard in Resources */,
 				A9A08B9623A523C900498069 /* CPB_PcbSurface_Color.png in Resources */,
 			);
@@ -1135,9 +1149,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-BluefruitPlayground-SimulateBluetooth/Pods-BluefruitPlayground-SimulateBluetooth-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-BluefruitPlayground-SimulateBluetooth/Pods-BluefruitPlayground-SimulateBluetooth-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -1152,9 +1170,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-BluefruitPlayground/Pods-BluefruitPlayground-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-BluefruitPlayground/Pods-BluefruitPlayground-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;

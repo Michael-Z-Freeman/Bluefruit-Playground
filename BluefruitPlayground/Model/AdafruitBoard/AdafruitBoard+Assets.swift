@@ -12,10 +12,6 @@ import SceneKit
 extension AdafruitBoard {
     
     var assetScene: SCNScene? {
-        if model == .feather_nRF52840_sense {
-            return featherSenseScene()
-        }
-
         var filename: String?
         if let model = self.model {
             switch model {
@@ -23,6 +19,8 @@ extension AdafruitBoard {
                 filename = "cpb.scn"
             case .clue_nRF52840:
                 filename = "clue.scn"
+            case .feather_nRF52840_sense:
+                filename = "Sense Feather nRF52840.usdz"
             default:
                 filename = nil
             }
@@ -30,7 +28,7 @@ extension AdafruitBoard {
         
         let scene: SCNScene?
         if let filename = filename {
-            scene = SCNScene(named: filename)
+            scene = SCNScene(named: filename) ?? featherSenseFallbackScene()
             scene?.background.contents = UIColor.clear
         }
         else {
@@ -61,7 +59,8 @@ extension AdafruitBoard {
         return name == nil ? nil : UIImage(named: name!)
     }
 
-    private func featherSenseScene() -> SCNScene {
+    /// Used only if the bundled Feather USDZ asset cannot be loaded.
+    private func featherSenseFallbackScene() -> SCNScene {
         let scene = SCNScene()
         scene.background.contents = UIColor.clear
 
