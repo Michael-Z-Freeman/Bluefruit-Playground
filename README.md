@@ -25,3 +25,10 @@ The firmware at `arduino_code/bluefruit_playground/bluefruit_playground.ino` sup
 4. Briefly press the **User** button to wake it. The board resets, restarts BLE advertising, and can be connected again from the app.
 
 The `RESET` button also restarts the board, but it does not enter or wake the normal System OFF flow.
+
+Sources used for this behaviour:
+
+* [Nordic nRF52840 Product Specification: POWER](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/power.html) - defines System OFF behaviour and wake/reset sources.
+* [Nordic nRF52840 Product Specification: Sleep current](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/_tmp/nrf52840/autodita/current/parameters.i_sleep.html) - lists typical current draw for System OFF and other sleep states.
+* [Adafruit Feather nRF52840 Sense pinouts](https://learn.adafruit.com/adafruit-feather-sense/pinouts) - identifies the `RESET` button, User button (`D7` in Arduino), NeoPixel (`D8`), and status LEDs.
+* [Adafruit Feather nRF52840 Sense power management](https://learn.adafruit.com/adafruit-feather-sense/power-management) - documents USB, LiPo, regulator, battery-monitor, and `EN` pin power behaviour for the Feather board.
