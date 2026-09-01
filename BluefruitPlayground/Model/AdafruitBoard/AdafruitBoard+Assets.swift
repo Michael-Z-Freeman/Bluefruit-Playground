@@ -88,10 +88,11 @@ extension AdafruitBoard {
         }
 
         let camera = cameraNode.camera ?? SCNCamera()
+        // Match the original clue.scn Welcome camera's perspective lens. Its
+        // position cannot be reused: CLUE was authored in legacy scene units,
+        // whereas this Feather USDZ uses metre-scale geometry.
         camera.usesOrthographicProjection = false
-        // The Feather is 50.8 mm long. A 40 mm orthographic height gives it
-        // prominence comparable to the legacy CLUE welcome presentation.
-        camera.orthographicScale = 0.020
+        camera.fieldOfView = 60
         camera.zNear = 0.001
         camera.zFar = 10
         cameraNode.camera = camera
@@ -105,7 +106,7 @@ extension AdafruitBoard {
         let lookAt = SCNLookAtConstraint(target: target)
         lookAt.isGimbalLockEnabled = true
         cameraNode.constraints = [lookAt]
-        cameraNode.position = SCNVector3(0, 0.12, 0)
+        cameraNode.position = SCNVector3(0, 0.05, 0)
 
         let ambientLight = SCNLight()
         ambientLight.type = .ambient
