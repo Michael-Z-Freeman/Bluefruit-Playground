@@ -41,3 +41,18 @@ Sources used for this behaviour:
 * [Nordic nRF52840 Product Specification: Sleep current](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/_tmp/nrf52840/autodita/current/parameters.i_sleep.html) - lists typical current draw for System OFF and other sleep states.
 * [Adafruit Feather nRF52840 Sense pinouts](https://learn.adafruit.com/adafruit-feather-sense/pinouts) - identifies the `RESET` button, User button (`D7` in Arduino), NeoPixel (`D8`), and status LEDs.
 * [Adafruit Feather nRF52840 Sense power management](https://learn.adafruit.com/adafruit-feather-sense/power-management) - documents USB, LiPo, regulator, battery-monitor, and `EN` pin power behaviour for the Feather board.
+
+## Feather nRF52840 Sense: Orientation unavailable
+
+The app deliberately hides the **Orientation** module for Feather nRF52840
+Sense boards. Although the board firmware advertises Adafruit's Quaternion BLE
+service, subscribing to `ADAF0D01-C332-42A8-93BD-25E905756CB8` has been observed
+to send an initial zero-valued packet and then intermittently disconnect the
+BLE link with `CBErrorDomain Code=6` (connection timeout). Other sensor streams
+continue to work. The service remains available for board models with a reliable
+Quaternion stream.
+
+The issue is firmware-side; no change is made to Arduino's installed
+`BLEAdafruitService` library. Do not enable the module for Feather Sense until
+the board firmware's Quaternion implementation has been repaired and validated
+on a physical device.

@@ -222,12 +222,11 @@ class AdafruitBoard {
                 BoardService.allCases.first { $0.serviceUuid == discoveredService.uuid }
             })
 
-            // The Feather Sense firmware advertises the Quaternion service, but
-            // enabling its notification characteristic makes the peripheral
-            // disconnect immediately (CBErrorDomain Code 6) before it emits a
-            // packet. Do not expose a module that destabilises the entire BLE
-            // connection. Quaternion remains available to boards whose firmware
-            // supports a working stream.
+            // Known Feather Sense firmware issue: enabling notifications for
+            // the advertised Quaternion service can produce an initial zero
+            // value and then drop the BLE connection (CBErrorDomain Code 6).
+            // Keep Orientation hidden for this board until its firmware stream
+            // is reliable. Other boards may continue to expose Quaternion.
             if boardModel == .feather_nRF52840_sense {
                 self.availableServices.remove(.quaternion)
             }
