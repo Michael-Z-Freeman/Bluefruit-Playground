@@ -54,6 +54,7 @@ class SoundViewController: ModuleViewController {
 
         // Set delegate
         board?.soundDelegate = self
+        board?.enable(service: .sound)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -62,6 +63,7 @@ class SoundViewController: ModuleViewController {
         // Remove delegate
         let board = AdafruitBoardsManager.shared.currentBoard
         board?.soundDelegate = nil
+        board?.disable(service: .sound)
     }
     
     override func viewDidLayoutSubviews() {

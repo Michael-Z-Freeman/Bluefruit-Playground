@@ -15,6 +15,15 @@ Connect Bluefruit Playground to a Circuit Playground Bluefruit board and you can
 
 **Important:** Open this project in Xcode by using the .xcworkspace file and not the .xcodeproj file
 
+## Debugging on a physical iPhone
+
+For Bluetooth connection, service-discovery, notification, and live sensor-update
+problems, use the physical-device workflow in
+[docs/ios-live-device-debugging.md](docs/ios-live-device-debugging.md). It covers
+building and launching on a connected iPhone, attaching LLDB, and the BLE
+breakpoints needed to distinguish a failed subscription, missing sensor packets,
+and a dropped connection.
+
 ## Feather nRF52840 Sense: System OFF
 
 The firmware at `arduino_code/bluefruit_playground/bluefruit_playground.ino` supports a low-power System OFF mode when running on an Adafruit Feather nRF52840 Sense.

@@ -62,6 +62,7 @@ class LightSensorViewController: ModuleViewController {
 
         // Set delegate
         board?.lightDelegate = self
+        board?.enable(service: .light)
         
         // Force layout to adjust panel widths
         self.view.layoutIfNeeded()
@@ -74,6 +75,7 @@ class LightSensorViewController: ModuleViewController {
         // Remove delegate
         let board = AdafruitBoardsManager.shared.currentBoard
         board?.lightDelegate = nil
+        board?.disable(service: .light)
     }
 
     // MARK: - Navigation

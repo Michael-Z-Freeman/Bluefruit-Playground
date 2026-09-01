@@ -90,6 +90,8 @@ class PuppetViewController: UIViewController {
         // Set delegates
         board?.accelerometerDelegate = self
         board?.buttonsDelegate = self
+        board?.enable(service: .accelerometer)
+        board?.enable(service: .buttons)
         RPScreenRecorder.shared().delegate = self
         
         // Start camera
@@ -106,6 +108,8 @@ class PuppetViewController: UIViewController {
         let board = AdafruitBoardsManager.shared.currentBoard
         board?.accelerometerDelegate = nil
         board?.buttonsDelegate = nil
+        board?.disable(service: .accelerometer)
+        board?.disable(service: .buttons)
         RPScreenRecorder.shared().delegate = nil
     }
     

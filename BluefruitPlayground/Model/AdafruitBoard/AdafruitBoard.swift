@@ -158,6 +158,7 @@ class AdafruitBoard {
     // Data
     private(set) weak var blePeripheral: BlePeripheral?
     private(set) var unavailableServices = Set<BoardService>()
+    private var availableServices = Set<BoardService>()
     var model: BlePeripheral.AdafruitManufacturerData.BoardModel? {
         return blePeripheral?.adafruitManufacturerData()?.boardModel
     }
@@ -199,14 +200,15 @@ class AdafruitBoard {
         
         DLog("Discovering services")
         let boardModel = blePeripheral.adafruitManufacturerData()?.boardModel
-        let selectedServices = services ?? defaultServices(for: boardModel)
-        let serviceUuidsToDiscover = shouldDiscoverOnlyKnownServices(for: boardModel) ? selectedServices.map { $0.serviceUuid } : nil
+        let selectedServices = services ?? initialServices(for: boardModel)
         if Config.isDebugEnabled {
             DLog("Board model: \(String(describing: boardModel)); services: \(selectedServices.map { $0.debugName }.joined(separator: ", "))")
         }
         let peripheralIdentifier = blePeripheral.identifier
         NotificationCenter.default.post(name: .willDiscoverServices, object: nil, userInfo: [NotificationUserInfoKey.uuid.rawValue: peripheralIdentifier])
-        blePeripheral.discover(serviceUuids: serviceUuidsToDiscover) { error in
+        // Discover capability UUIDs once. Sensor notifications are enabled only
+        // by the screen currently consuming the corresponding data.
+        blePeripheral.discover(serviceUuids: nil) { error in
             // Check errors
             guard error == nil else {
                 DLog("Error discovering services")
@@ -216,29 +218,29 @@ class AdafruitBoard {
                 return
             }
             
-            // Setup services
-            self.setupServices(blePeripheral: blePeripheral, services: selectedServices, completion: completion)
+            self.availableServices = Set((blePeripheral.peripheral.services ?? []).compactMap { discoveredService in
+                BoardService.allCases.first { $0.serviceUuid == discoveredService.uuid }
+            })
+
+            // The Feather Sense firmware advertises the Quaternion service, but
+            // enabling its notification characteristic makes the peripheral
+            // disconnect immediately (CBErrorDomain Code 6) before it emits a
+            // packet. Do not expose a module that destabilises the entire BLE
+            // connection. Quaternion remains available to boards whose firmware
+            // supports a working stream.
+            if boardModel == .feather_nRF52840_sense {
+                self.availableServices.remove(.quaternion)
+            }
+
+            // Neopixels and tone are command services. They need their writable
+            // characteristics ready up front; continuous sensors do not.
+            let availableInitialServices = selectedServices.filter { self.availableServices.contains($0) }
+            self.setupServices(blePeripheral: blePeripheral, services: availableInitialServices, completion: completion)
         }
     }
 
-    private func defaultServices(for model: BlePeripheral.AdafruitManufacturerData.BoardModel?) -> [BoardService] {
-        switch model {
-        case .feather_nRF52840_sense:
-            // Quaternion is optional in firmware. If it is not advertised, setup
-            // records it as unavailable and the Orientation module stays hidden.
-            return [.neopixels, .light, .buttons, .accelerometer, .temperature, .humidity, .barometricPressure, .sound, .gyroscope, .quaternion]
-        default:
-            return BoardService.allCases
-        }
-    }
-
-    private func shouldDiscoverOnlyKnownServices(for model: BlePeripheral.AdafruitManufacturerData.BoardModel?) -> Bool {
-        switch model {
-        case .feather_nRF52840_sense:
-            return true
-        default:
-            return false
-        }
+    private func initialServices(for model: BlePeripheral.AdafruitManufacturerData.BoardModel?) -> [BoardService] {
+        return [.neopixels, .toneGenerator]
     }
     
     private func setupServices(blePeripheral: BlePeripheral, services: [BoardService], completion: @escaping (Result<Void, Error>) -> Void) {
@@ -321,6 +323,37 @@ class AdafruitBoard {
         }
     }
 
+    /// Enables a continuous sensor only while an on-screen consumer needs it.
+    func enable(service: BoardService) {
+        guard availableServices.contains(service), !isEnabled(service: service) else { return }
+        guard let blePeripheral = blePeripheral, blePeripheral.state == .connected else { return }
+
+        DLog("Enabling on-demand \(service.debugName) stream")
+        setupServices(blePeripheral: blePeripheral, remainingServices: [service], enabledServices: []) { result in
+            if case let .failure(error) = result {
+                DLog("Unable to enable on-demand \(service.debugName) stream: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    /// Disables a continuous sensor after its consuming screen disappears.
+    func disable(service: BoardService) {
+        guard let blePeripheral = blePeripheral else { return }
+        switch service {
+        case .neopixels: blePeripheral.adafruitNeoPixelsDisable()
+        case .light: blePeripheral.adafruitLightDisable()
+        case .buttons: blePeripheral.adafruitButtonsDisable()
+        case .toneGenerator: blePeripheral.adafruitToneGeneratorDisable()
+        case .accelerometer: blePeripheral.adafruitAccelerometerDisable()
+        case .temperature: blePeripheral.adafruitTemperatureDisable()
+        case .humidity: blePeripheral.adafruitHumidityDisable()
+        case .barometricPressure: blePeripheral.adafruitBarometricPressureDisable()
+        case .sound: blePeripheral.adafruitSoundDisable()
+        case .gyroscope: blePeripheral.adafruitGyroscopeDisable()
+        case .quaternion: blePeripheral.adafruitQuaternionDisable()
+        }
+    }
+
 
     // MARK: - Sensor availability
     var isNeopixelsEnabled: Bool {
@@ -381,6 +414,10 @@ class AdafruitBoard {
         case .gyroscope: return isGyroscopeEnabled
         case .quaternion: return isQuaternionEnabled
         }
+    }
+
+    func isAvailable(service: BoardService) -> Bool {
+        return availableServices.contains(service) && !unavailableServices.contains(service)
     }
     
     // MARK: - Read Data

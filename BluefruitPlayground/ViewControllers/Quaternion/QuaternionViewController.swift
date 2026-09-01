@@ -65,6 +65,7 @@ class QuaternionViewController: ModuleViewController {
 
         // Set delegate
         board?.quaternionDelegate = self
+        board?.enable(service: .quaternion)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -73,6 +74,7 @@ class QuaternionViewController: ModuleViewController {
         // Remove delegate
         let board = AdafruitBoardsManager.shared.currentBoard
         board?.quaternionDelegate = nil
+        board?.disable(service: .quaternion)
     }
 
     

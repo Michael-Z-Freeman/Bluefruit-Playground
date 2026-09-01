@@ -63,6 +63,7 @@ class AccelerometerViewController: ModuleViewController {
 
         // Set delegate
         board?.accelerometerDelegate = self
+        board?.enable(service: .accelerometer)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -71,6 +72,7 @@ class AccelerometerViewController: ModuleViewController {
         // Remove delegate
         let board = AdafruitBoardsManager.shared.currentBoard
         board?.accelerometerDelegate = nil
+        board?.disable(service: .accelerometer)
     }
 
     // MARK: - UI
@@ -132,6 +134,7 @@ final class GyroscopeViewController: UIViewController {
         super.viewWillAppear(animated)
         let board = AdafruitBoardsManager.shared.currentBoard
         board?.gyroscopeDelegate = self
+        board?.enable(service: .gyroscope)
         if let value = board?.gyroscopeLastValue() {
             update(value)
         }
@@ -140,6 +143,7 @@ final class GyroscopeViewController: UIViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         AdafruitBoardsManager.shared.currentBoard?.gyroscopeDelegate = nil
+        AdafruitBoardsManager.shared.currentBoard?.disable(service: .gyroscope)
     }
 
     private func axisRow(title: String, valueLabel: UILabel) -> UIStackView {

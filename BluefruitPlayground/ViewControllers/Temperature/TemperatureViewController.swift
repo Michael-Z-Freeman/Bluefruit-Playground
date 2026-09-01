@@ -53,6 +53,7 @@ class TemperatureViewController: ModuleViewController {
 
         // Set delegate
         board?.temperatureDelegate = self
+        board?.enable(service: .temperature)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -61,6 +62,7 @@ class TemperatureViewController: ModuleViewController {
         // Remove delegate
         let board = AdafruitBoardsManager.shared.currentBoard
         board?.temperatureDelegate = nil
+        board?.disable(service: .temperature)
     }
 
     // MARK: - UI

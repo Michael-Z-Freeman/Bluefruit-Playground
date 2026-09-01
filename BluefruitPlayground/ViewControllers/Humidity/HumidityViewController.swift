@@ -48,6 +48,7 @@ class HumidityViewController: ModuleViewController {
 
         // Set delegate
         board?.humidityDelegate = self
+        board?.enable(service: .humidity)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -56,6 +57,7 @@ class HumidityViewController: ModuleViewController {
         // Remove delegate
         let board = AdafruitBoardsManager.shared.currentBoard
         board?.humidityDelegate = nil
+        board?.disable(service: .humidity)
     }
     
     override func viewDidLayoutSubviews() {

@@ -170,6 +170,7 @@ open class BlePeripheral: NSObject {
 
     // Internal data
     private var notifyHandlers = [String: ((Error?) -> Void)]()                 // Nofify handlers for each service-characteristic
+    private var debugLoggedNotificationCharacteristics = Set<String>()
     private var captureReadHandlers = [CaptureReadHandler]()
     private var commandQueue = CommandQueue<BleCommand>()
 
@@ -196,6 +197,7 @@ open class BlePeripheral: NSObject {
     func reset() {
         rssi = nil
         notifyHandlers.removeAll()
+        debugLoggedNotificationCharacteristics.removeAll()
         captureReadHandlers.removeAll()
         commandQueue.first()?.isCancelled = true        // Stop current command if is processing
         commandQueue.removeAll()
@@ -483,6 +485,7 @@ open class BlePeripheral: NSObject {
     private func setNotify(with command: BleCommand) {
         let characteristic = command.parameters![0] as! CBCharacteristic
         let enabled = command.parameters![1] as! Bool
+        DLog("Notification subscription requested: \(enabled ? "enable" : "disable") \(characteristic.uuid.uuidString)")
         let identifier = handlerIdentifier(from: characteristic)
         if enabled {
             let handler = command.parameters![2] as? ((Error?) -> Void)
@@ -581,6 +584,7 @@ extension BlePeripheral: CBPeripheralDelegate {
     }
 
     public func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
+        DLog("Notification subscription state: \(characteristic.uuid.uuidString), notifying: \(characteristic.isNotifying), error: \(String(describing: error))")
         finishedExecutingCommand(error: error)
     }
 
@@ -625,6 +629,9 @@ extension BlePeripheral: CBPeripheralDelegate {
         // Notify
         if !isNotifyOmitted {
             if let notifyHandler = notifyHandlers[identifier] {
+                if characteristic.value != nil && debugLoggedNotificationCharacteristics.insert(identifier).inserted {
+                    DLog("Sensor notification received: \(characteristic.uuid.uuidString), bytes: \(characteristic.value!.count)")
+                }
 
                 //let currentTime = CACurrentMediaTime()
                 notifyHandler(error)

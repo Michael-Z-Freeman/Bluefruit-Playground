@@ -53,6 +53,7 @@ class BarometricPressureViewController: ModuleViewController {
 
         // Set delegate
         board?.barometricPressureDelegate = self
+        board?.enable(service: .barometricPressure)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -61,6 +62,7 @@ class BarometricPressureViewController: ModuleViewController {
         // Remove delegate
         let board = AdafruitBoardsManager.shared.currentBoard
         board?.barometricPressureDelegate = nil
+        board?.disable(service: .barometricPressure)
     }
     
     override func viewDidLayoutSubviews() {

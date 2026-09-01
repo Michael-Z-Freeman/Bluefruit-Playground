@@ -157,40 +157,40 @@ class HomeViewController: UIViewController {
         
         guard let board = AdafruitBoardsManager.shared.currentBoard else { return result }
         
-        if board.isNeopixelsEnabled {
+        if board.isAvailable(service: .neopixels) {
             result.append(.neopixels)
         }
-        if board.isLightEnabled {
+        if board.isAvailable(service: .light) {
             result.append(.light)
         }
-        if board.isButtonsEnabled {
+        if board.isAvailable(service: .buttons) {
             result.append(.button)
         }
-        if board.isToneGeneratorEnabled {
+        if board.isAvailable(service: .toneGenerator) {
             result.append(.tone)
         }
-        if board.isAccelerometerEnabled {
+        if board.isAvailable(service: .accelerometer) {
             result.append(.accelerometer)
         }
-        if board.isGyroscopeEnabled {
+        if board.isAvailable(service: .gyroscope) {
             result.append(.gyroscope)
         }
-        if board.isQuaternionEnabled {
+        if board.isAvailable(service: .quaternion) {
             result.append(.quaternion)
         }
-        if board.isTemperatureEnabled {
+        if board.isAvailable(service: .temperature) {
             result.append(.temperature)
         }
-        if board.isHumidityEnabled {
+        if board.isAvailable(service: .humidity) {
             result.append(.humidity)
         }
-        if board.isBarometricPressureEnabled {
+        if board.isAvailable(service: .barometricPressure) {
             result.append(.pressure)
         }
-        if board.isSoundEnabled {
+        if board.isAvailable(service: .sound) {
             result.append(.sound)
         }
-        if board.model == .circuitPlaygroundBluefruit && board.isAccelerometerEnabled && board.isButtonsEnabled {
+        if board.model == .circuitPlaygroundBluefruit && board.isAvailable(service: .accelerometer) && board.isAvailable(service: .buttons) {
             result.append(.puppet)
         }
         return result

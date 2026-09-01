@@ -58,6 +58,7 @@ class ButtonStatusViewController: ModuleViewController {
 
         // Set delegate
         board?.buttonsDelegate = self
+        board?.enable(service: .buttons)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -66,6 +67,7 @@ class ButtonStatusViewController: ModuleViewController {
         // Remove delegate
         let board = AdafruitBoardsManager.shared.currentBoard
         board?.buttonsDelegate = nil
+        board?.disable(service: .buttons)
     }
 
 
